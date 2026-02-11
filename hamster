@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🐹 Hamster Kombat</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 10px;
+            color: white;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 500px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border-radius: 25px;
+            padding: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 5px;
+            background: linear-gradient(45deg, #ffd700, #ffed4e);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 30px rgba(255, 215, 0, 0.5);
+        }
+
+        .user-info {
+            background: rgba(255, 255, 255, 0.08);
+            padding: 10px 15px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .user-name {
+            font-size: 1.1em;
+            font-weight: bold;
+        }
+
+        .user-level {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a6f);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        .coins-display {
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.2), rgba(255, 237, 78, 0.2));
+            padding: 25px;
+            border-radius: 20px;
+            text-align: center;
+            margin-bottom: 20px;
+            border: 2px solid rgba(255, 215, 0, 0.3);
+        }
+
+        .coins-display h2 {
+            font-size: 3.5em;
+            color: #ffd700;
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+            margin-bottom: 5px;
+        }
+
+        .coins-display p {
+            font-size: 1em;
+            opacity: 0.9;
+        }
+
+        .profit-hour {
+            color: #4ade80;
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+
+        .hamster-container {
+            text-align: center;
+            margin: 20px 0;
+            position: relative;
+        }
+
+        .hamster-btn {
+            width: 220px;
+            height: 220px;
+            border-radius: 50%;
+            border: none;
+            background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+            font-size: 6em;
+            cursor: pointer;
+            transition: all 0.1s;
+            box-shadow: 0 10px 40px rgba(255, 215, 0, 0.5);
+            position: relative;
+        }
+
+        .hamster-btn:active {
+            transform: scale(0.92);
+            box-shadow: 0 5px 20px rgba(255, 215, 0, 0.5);
+        }
+
+        .click-effect {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+        }
+
+        .energy-section {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 15px;
+            padding: 15px;
+            margin: 20px 0;
+        }
+
+        .energy-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 0.9em;
+        }
+
+        .energy-bar {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            height: 25px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .energy-fill {
+            background: linear-gradient(90deg, #00ff87 0%, #60efff 100%);
+            height: 100%;
+            transition: width 0.3s;
+            border-radius: 10px;
+            box-shadow: 0 0 15px rgba(0, 255, 135, 0.5);
+        }
+
+        .energy-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-weight: bold;
+            font-size: 0.85em;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.08);
+            padding: 15px;
+            border-radius: 15px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .stat-card h3 {
+            font-size: 0.85em;
+            margin-bottom: 8px;
+            opacity: 0.8;
+        }
+
+        .stat-card p {
+            font-size: 1.6em;
+            font-weight: bold;
+            background: linear-gradient(45deg, #60efff, #00ff87);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 15px;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: bold;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .floating-coin {
+            position: fixed;
+            font-size: 2em;
+            font-weight: bold;
+            pointer-events: none;
+            animation: floatUp 1s ease-out forwards;
+            z-index: 1000;
+            color: #ffd700;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.8);
+        }
+
+        @keyframes floatUp {
+            from {
+                opacity: 1;
+                transform: translateY(0);
+            }
+            to {
+                opacity: 0;
+                transform: translateY(-120px);
+            }
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            padding: 30px;
+            border-radius: 20px;
+            max-width: 400px;
+            width: 100%;
+            border: 2px solid rgba(255, 215, 0, 0.3);
+            box-shadow: 0 10px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .modal h2 {
+            color: #ffd700;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .modal-close {
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: bold;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .upgrade-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .upgrade-btn {
+            background: linear-gradient(45deg, #4ade80, #22c55e);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .upgrade-btn:disabled {
+            background: #666;
+            cursor: not-allowed;
+        }
+
+        .daily-reward {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .daily-reward h3 {
+            font-size: 3em;
+            color: #ffd700;
+            margin: 20px 0;
+        }
+
+        .referral-link {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            word-break: break-all;
+            margin: 15px 0;
+            font-family: monospace;
+        }
+
+        .copy-btn {
+            background: linear-gradient(45deg, #60efff, #00ff87);
+            color: #1a1a2e;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            width: 100%;
+        }
+
+        .friends-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .friend-item {
+            background: rgba(255, 255, 255, 0.08);
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🐹 HAMSTER KOMBAT</h1>
+            <p style="opacity: 0.8;">CEO Empire Builder</p>
+        </div>
+
+        <div class="user-info">
+            <div class="user-name" id="userName">Hamster CEO</div>
+            <div class="user-level">Level <span id="level">1</span></div>
+        </div>
+
+        <div class="coins-display">
+            <h2 id="coins">0</h2>
+            <p>💰 Coinlar</p>
+            <div class="profit-hour">
+                📈 Soatiga: <span id="profitHour">0</span> coin/soat
+            </div>
+        </div>
+
+        <div class="hamster-container">
+            <button class="hamster-btn" id="hamsterBtn">
+                🐹
+                <div class="click-effect" id="clickEffect"></div>
+            </button>
+        </div>
+
+        <div class="energy-section">
+            <div class="energy-label">
+                <span>⚡ Energiya</span>
+                <span id="energyRegen">+3/s</span>
+            </div>
+            <div class="energy-bar">
+                <div class="energy-fill" id="energyFill"></div>
+                <div class="energy-text" id="energyText">500/500</div>
+            </div>
+        </div>
+
+        <div class="stats">
+            <div class="stat-card">
+                <h3>👆 Tap kuchi</h3>
+                <p id="tapPower">1</p>
+            </div>
+            <div class="stat-card">
+                <h3>⚡ Max energiya</h3>
+                <p id="maxEnergy">500</p>
+            </div>
+            <div class="stat-card">
+                <h3>👥 Do'stlar</h3>
+                <p id="friendsCount">0</p>
+            </div>
+            <div class="stat-card">
+                <h3>🎁 Daily streak</h3>
+                <p id="dailyStreak">0</p>
+            </div>
+        </div>
+
+        <div class="buttons">
+            <button class="btn" onclick="openUpgradeModal()">
+                <span>⬆️</span> Upgrade
+            </button>
+            <button class="btn" onclick="openDailyModal()">
+                <span>🎁</span> Daily
+            </button>
+            <button class="btn" onclick="openFriendsModal()">
+                <span>👥</span> Do'stlar
+            </button>
+            <button class="btn" onclick="openBoostModal()">
+                <span>🚀</span> Boost
+            </button>
+        </div>
+    </div>
+
+    <!-- Upgrade Modal -->
+    <div class="modal" id="upgradeModal">
+        <div class="modal-content">
+            <h2>⬆️ Upgrade</h2>
+            <div class="upgrade-item">
+                <div>
+                    <strong>👆 Tap kuchi</strong><br>
+                    <small>Hozir: <span id="currentTap">1</span></small><br>
+                    <small style="color: #ffd700;">Narx: <span id="tapCost">100</span> coin</small>
+                </div>
+                <button class="upgrade-btn" onclick="upgradeTap()">Sotib ol</button>
+            </div>
+            <div class="upgrade-item">
+                <div>
+                    <strong>⚡ Max energiya</strong><br>
+                    <small>Hozir: <span id="currentMaxEnergy">500</span></small><br>
+                    <small style="color: #ffd700;">Narx: <span id="energyCost">200</span> coin</small>
+                </div>
+                <button class="upgrade-btn" onclick="upgradeEnergy()">Sotib ol</button>
+            </div>
+            <div class="upgrade-item">
+                <div>
+                    <strong>🔋 Energiya regeneratsiya</strong><br>
+                    <small>Hozir: <span id="currentRegen">3</span>/s</small><br>
+                    <small style="color: #ffd700;">Narx: <span id="regenCost">500</span> coin</small>
+                </div>
+                <button class="upgrade-btn" onclick="upgradeRegen()">Sotib ol</button>
+            </div>
+            <div class="upgrade-item">
+                <div>
+                    <strong>💰 Soatlik daromad</strong><br>
+                    <small>Hozir: <span id="currentProfit">0</span>/soat</small><br>
+                    <small style="color: #ffd700;">Narx: <span id="profitCost">1000</span> coin</small>
+                </div>
+                <button class="upgrade-btn" onclick="upgradeProfit()">Sotib ol</button>
+            </div>
+            <button class="modal-close" onclick="closeModal('upgradeModal')">Yopish</button>
+        </div>
+    </div>
+
+    <!-- Daily Modal -->
+    <div class="modal" id="dailyModal">
+        <div class="modal-content">
+            <h2>🎁 Kunlik mukofot</h2>
+            <div class="daily-reward" id="dailyContent">
+                <p>Har kuni login qiling va mukofot oling!</p>
+                <h3 id="dailyAmount">+1,000</h3>
+                <p style="opacity: 0.8;">Ketma-ket kunlar: <strong id="streakDays">0</strong></p>
+                <button class="upgrade-btn" style="width: 100%; margin-top: 20px;" onclick="claimDaily()">
+                    Olish
+                </button>
+            </div>
+            <button class="modal-close" onclick="closeModal('dailyModal')">Yopish</button>
+        </div>
+    </div>
+
+    <!-- Friends Modal -->
+    <div class="modal" id="friendsModal">
+        <div class="modal-content">
+            <h2>👥 Do'stlarni taklif qiling</h2>
+            <p style="margin-bottom: 15px;">Har bir do'st uchun 5,000 coin!</p>
+            <div class="referral-link" id="refLink">
+                https://t.me/YourBot?start=ref123456
+            </div>
+            <button class="copy-btn" onclick="copyReferral()">
+                📋 Linkni nusxalash
+            </button>
+            <div style="margin-top: 20px;">
+                <h3 style="margin-bottom: 10px;">Sizning do'stlaringiz:</h3>
+                <div class="friends-list" id="friendsList">
+                    <p style="text-align: center; opacity: 0.6;">Hali do'stlar yo'q</p>
+                </div>
+            </div>
+            <button class="modal-close" onclick="closeModal('friendsModal')">Yopish</button>
+        </div>
+    </div>
+
+    <!-- Boost Modal -->
+    <div class="modal" id="boostModal">
+        <div class="modal-content">
+            <h2>🚀 Boost</h2>
+            <div class="upgrade-item">
+                <div>
+                    <strong>⚡ To'liq energiya</strong><br>
+                    <small>Energiyani to'ldirish</small><br>
+                    <small style="color: #4ade80;">BEPUL (3/3 bugun)</small>
+                </div>
+                <button class="upgrade-btn" onclick="fullEnergy()">Ishlatish</button>
+            </div>
+            <div class="upgrade-item">
+                <div>
+                    <strong>🔥 Turbo</strong><br>
+                    <small>20 soniya x5 tap</small><br>
+                    <small style="color: #4ade80;">BEPUL (3/3 bugun)</small>
+                </div>
+                <button class="upgrade-btn" onclick="activateTurbo()">Ishlatish</button>
+            </div>
+            <button class="modal-close" onclick="closeModal('boostModal')">Yopish</button>
+        </div>
+    </div>
+
+    <script>
+        // O'yin ma'lumotlari
+        let gameData = {
+            coins: 0,
+            energy: 500,
+            maxEnergy: 500,
+            tapPower: 1,
+            energyRegen: 3,
+            profitPerHour: 0,
+            friends: [],
+            level: 1,
+            dailyStreak: 0,
+            lastDaily: null,
+            userId: null,
+            fullEnergyBoosts: 3,
+            turboBoosts: 3,
+            turboActive: false,
+            upgrades: {
+                tapLevel: 1,
+                energyLevel: 1,
+                regenLevel: 1,
+                profitLevel: 1
+            }
+        };
+
+        // Telegram Web App
+        let tg = window.Telegram?.WebApp;
+        if (tg) {
+            tg.ready();
+            tg.expand();
+            
+            if (tg.initDataUnsafe?.user) {
+                gameData.userId = tg.initDataUnsafe.user.id;
+                document.getElementById('userName').textContent = tg.initDataUnsafe.user.first_name || 'Hamster CEO';
+                
+                // Referral tizimi
+                const startParam = tg.initDataUnsafe.start_param;
+                if (startParam && startParam.startsWith('ref')) {
+                    const referrerId = startParam.replace('ref', '');
+                    if (referrerId !== gameData.userId.toString()) {
+                        processReferral(referrerId);
+                    }
+                }
+            }
+            
+            // Referral link
+            const botUsername = "YourBotUsername"; // BU YERGA BOTINGIZ USERNAME
+            document.getElementById('refLink').textContent = 
+                `https://t.me/${botUsername}?start=ref${gameData.userId || '123456'}`;
+        }
+
+        // Ma'lumotlarni yuklash
+        function loadGame() {
+            const saved = localStorage.getItem('hamsterKombat_' + (gameData.userId || 'demo'));
+            if (saved) {
+                const loaded = JSON.parse(saved);
+                gameData = { ...gameData, ...loaded };
+            }
+            updateDisplay();
+        }
+
+        // Saqlash
+        function saveGame() {
+            localStorage.setItem('hamsterKombat_' + (gameData.userId || 'demo'), JSON.stringify(gameData));
+        }
+
+        // Ekranni yangilash
+        function updateDisplay() {
+            document.getElementById('coins').textContent = Math.floor(gameData.coins).toLocaleString();
+            document.getElementById('energyText').textContent = `${Math.floor(gameData.energy)}/${gameData.maxEnergy}`;
+            document.getElementById('energyFill').style.width = `${(gameData.energy / gameData.maxEnergy) * 100}%`;
+            document.getElementById('tapPower').textContent = gameData.tapPower + (gameData.turboActive ? ' x5' : '');
+            document.getElementById('maxEnergy').textContent = gameData.maxEnergy;
+            document.getElementById('profitHour').textContent = gameData.profitPerHour.toLocaleString();
+            document.getElementById('friendsCount').textContent = gameData.friends.length;
+            document.getElementById('level').textContent = gameData.level;
+            document.getElementById('dailyStreak').textContent = gameData.dailyStreak;
+            document.getElementById('energyRegen').textContent = `+${gameData.energyRegen}/s`;
+            
+            // Upgrade modal
+            document.getElementById('currentTap').textContent = gameData.tapPower;
+            document.getElementById('currentMaxEnergy').textContent = gameData.maxEnergy;
+            document.getElementById('currentRegen').textContent = gameData.energyRegen;
+            document.getElementById('currentProfit').textContent = gameData.profitPerHour;
+            
+            document.getElementById('tapCost').textContent = (gameData.upgrades.tapLevel * 100).toLocaleString();
+            document.getElementById('energyCost').textContent = (gameData.upgrades.energyLevel * 200).toLocaleString();
+            document.getElementById('regenCost').textContent = (gameData.upgrades.regenLevel * 500).toLocaleString();
+            document.getElementById('profitCost').textContent = (gameData.upgrades.profitLevel * 1000).toLocaleString();
+            
+            // Level hisoblash
+            const newLevel = Math.floor(gameData.coins / 10000) + 1;
+            if (newLevel > gameData.level) {
+                gameData.level = newLevel;
+                showNotification('🎉 Level UP! Level ' + newLevel);
+            }
+        }
+
+        // Tap funksiyasi
+        let tapTimeout;
+        document.getElementById('hamsterBtn').addEventListener('click', function(e) {
+            const tapValue = gameData.turboActive ? gameData.tapPower * 5 : gameData.tapPower;
+            
+            if (gameData.energy >= 1) {
+                gameData.coins += tapValue;
+                gameData.energy -= 1;
+                
+                // Floating coin
+                createFloatingCoin(e.clientX, e.clientY, tapValue);
+                
+                updateDisplay();
+                
+                // Vibratsiya
+                if (tg?.HapticFeedback) {
+                    tg.HapticFeedback.impactOccurred('light');
+                }
+                
+                // Auto-save har 5 tap
+                clearTimeout(tapTimeout);
+                tapTimeout = setTimeout(saveGame, 2000);
+            } else {
+                showNotification('❌ Energiya tugadi!');
+            }
+        });
+
+        // Floating coin
+        function createFloatingCoin(x, y, value) {
+            const coin = document.createElement('div');
+            coin.className = 'floating-coin';
+            coin.textContent = '+' + value;
+            coin.style.left = x + 'px';
+            coin.style.top = y + 'px';
+            document.body.appendChild(coin);
+            
+            setTimeout(() => coin.remove(), 1000);
+        }
+
+        // Energiya regeneratsiyasi
+        setInterval(() => {
+            if (gameData.energy < gameData.maxEnergy) {
+                gameData.energy = Math.min(gameData.energy + gameData.energyRegen, gameData.maxEnergy);
+                updateDisplay();
+            }
+        }, 1000);
+
+        // Soatlik daromad
+        setInterval(() => {
+            if (gameData.profitPerHour > 0) {
+                gameData.coins += gameData.profitPerHour / 3600;
+                updateDisplay();
+                saveGame();
+            }
+        }, 1000);
+
+        // Upgrades
+        function upgradeTap() {
+            const cost = gameData.upgrades.tapLevel * 100;
+            if (gameData.coins >= cost) {
+                gameData.coins -= cost;
+                gameData.tapPower += 1;
+                gameData.upgrades.tapLevel += 1;
+                updateDisplay();
+                saveGame();
+                showNotification('✅ Tap kuchi oshdi!');
+            } else {
+                showNotification('❌ Yetarli coin yo\'q!');
+            }
+        }
+
+        function upgradeEnergy() {
+            const cost = gameData.upgrades.energyLevel * 200;
+            if (gameData.coins >= cost) {
+                gameData.coins -= cost;
+                gameData.maxEnergy += 500;
+                gameData.energy = gameData.maxEnergy;
+                gameData.upgrades.energyLevel += 1;
+                updateDisplay();
+                saveGame();
+                showNotification('✅ Max energiya oshdi!');
+            } else {
+                showNotification('❌ Yetarli coin yo\'q!');
+            }
+        }
+
+        function upgradeRegen() {
+            const cost = gameData.upgrades.regenLevel * 500;
+            if (gameData.coins >= cost) {
+                gameData.coins -= cost;
+                gameData.energyRegen += 1;
+                gameData.upgrades.regenLevel += 1;
+                updateDisplay();
+                saveGame();
+                showNotification('✅ Regeneratsiya oshdi!');
+            } else {
+                showNotification('❌ Yetarli coin yo\'q!');
+            }
+        }
+
+        function upgradeProfit() {
+            const cost = gameData.upgrades.profitLevel * 1000;
+            if (gameData.coins >= cost) {
+                gameData.coins -= cost;
+                gameData.profitPerHour += 100;
+                gameData.upgrades.profitLevel += 1;
+                updateDisplay();
+                saveGame();
+                showNotification('✅ Soatlik daromad oshdi!');
+            } else {
+                showNotification('❌ Yetarli coin yo\'q!');
+            }
+        }
+
+        // Daily bonus
+        function claimDaily() {
+            const now = new Date();
+            const today = now.toDateString();
+            
+            if (gameData.lastDaily !== today) {
+                // Streak hisoblash
+                const lastDate = gameData.lastDaily ? new Date(gameData.lastDaily) : null;
+                const yesterday = new Date(now);
+                yesterday.setDate(yesterday.getDate() - 1);
+                
+                if (lastDate && lastDate.toDateString() === yesterday.toDateString()) {
+                    gameData.dailyStreak += 1;
+                } else if (!lastDate || lastDate.toDateString() !== today) {
+                    gameData.dailyStreak = 1;
+                }
+                
+                const bonus = 1000 * gameData.dailyStreak;
+                gameData.coins += bonus;
+                gameData.lastDaily = today;
+                
+                updateDisplay();
+                saveGame();
+                
+                document.getElementById('dailyContent').innerHTML = `
+                    <p style="color: #4ade80; font-size: 1.2em;">✅ Muvaffaqiyatli!</p>
+                    <h3>+${bonus.toLocaleString()}</h3>
+                    <p>Ketma-ket: ${gameData.dailyStreak} kun 🔥</p>
+                    <p style="margin-top: 15px; opacity: 0.8;">Ertaga yana keling!</p>
+                `;
+            } else {
+                document.getElementById('dailyContent').innerHTML = `
+                    <p style="color: #ff6b6b;">❌ Bugun allaqachon oldingiz!</p>
+                    <p style="margin-top: 15px; opacity: 0.8;">Ertaga qaytib keling</p>
+                `;
+            }
+        }
+
+        // Boosts
+        function fullEnergy() {
+            if (gameData.fullEnergyBoosts > 0) {
+                gameData.energy = gameData.maxEnergy;
+                gameData.fullEnergyBoosts -= 1;
+                updateDisplay();
+                saveGame();
+                showNotification('⚡ Energiya to\'ldirildi!');
+            } else {
+                showNotification('❌ Bugun boost tugadi!');
+            }
+        }
+
+        function activateTurbo() {
+            if (gameData.turboBoosts > 0 && !gameData.turboActive) {
+                gameData.turboActive = true;
+                gameData.turboBoosts -= 1;
+                updateDisplay();
+                showNotification('🔥 TURBO FAOL! x5 tap 20 soniya');
+                
+                setTimeout(() => {
+                    gameData.turboActive = false;
+                    updateDisplay();
+                    saveNotification('⏱️ Turbo tugadi');
+                }, 20000);
+            } else if (gameData.turboActive) {
+                showNotification('🔥 Turbo allaqachon faol!');
+            } else {
+                showNotification('❌ Bugun boost tugadi!');
+            }
+        }
+
+        // Referral
+        function copyReferral() {
+            const link = document.getElementById('refLink').textContent;
+            navigator.clipboard.writeText(link).then(() => {
+                showNotification('✅ Link nusxalandi!');
+                
+                if (tg) {
+                    tg.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent('🐹 Hamster Kombat o\'ynang va coin toping! Men allaqachon ' + Math.floor(gameData.coins) + ' coin topladim!')}`);
+                }
+            });
+        }
+
+        function processReferral(referrerId) {
+            // Bu funksiya backend bilan ishlashi kerak
+            // Hozircha demo
+            if (!gameData.friends.find(f => f.id === referrerId)) {
+                gameData.coins += 5000;
+                gameData.friends.push({ id: referrerId, name: 'Do\'st', earned: 5000 });
+                saveGame();
+                showNotification('🎁 Referral bonus: +5,000 coins!');
+            }
+        }
+
+        // Modal funksiyalari
+        function openUpgradeModal() {
+            document.getElementById('upgradeModal').style.display = 'flex';
+        }
+
+        function openDailyModal() {
+            const now = new Date();
+            const today = now.toDateString();
+            
+            if (gameData.lastDaily === today) {
+                document.getElementById('dailyContent').innerHTML = `
+                    <p style="color: #ff6b6b;">✅ Bugun allaqachon oldingiz!</p>
+                    <h3>${gameData.dailyStreak} 🔥</h3>
+                    <p style="margin-top: 15px; opacity: 0.8;">Ertaga qaytib keling</p>
+                `;
+            } else {
+                const bonus = 1000 * (gameData.dailyStreak + 1);
+                document.getElementById('dailyAmount').textContent = '+' + bonus.toLocaleString();
+                document.getElementById('streakDays').textContent = gameData.dailyStreak;
+            }
+            
+            document.getElementById('dailyModal').style.display = 'flex';
+        }
+
+        function openFriendsModal() {
+            const friendsList = document.getElementById('friendsList');
+            if (gameData.friends.length > 0) {
+                friendsList.innerHTML = gameData.friends.map((f, i) => `
+                    <div class="friend-item">
+                        <span>👤 Do'st ${i + 1}</span>
+                        <span style="color: #4ade80;">+${f.earned.toLocaleString()}</span>
+                    </div>
+                `).join('');
+            } else {
+                friendsList.innerHTML = '<p style="text-align: center; opacity: 0.6;">Hali do\'stlar yo\'q</p>';
+            }
+            document.getElementById('friendsModal').style.display = 'flex';
+        }
+
+        function openBoostModal() {
+            document.getElementById('boostModal').style.display = 'flex';
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).style.display = 'none';
+        }
+
+        // Notification
+        function showNotification(message) {
+            if (tg?.showAlert) {
+                tg.showAlert(message);
+            } else {
+                alert(message);
+            }
+        }
+
+        // Kunlik reset
+        setInterval(() => {
+            const now = new Date();
+            if (now.getHours() === 0 && now.getMinutes() === 0) {
+                gameData.fullEnergyBoosts = 3;
+                gameData.turboBoosts = 3;
+                saveGame();
+            }
+        }, 60000);
+
+        // O'yinni yuklash
+        loadGame();
+        
+        // Auto-save har 30 soniya
+        setInterval(saveGame, 30000);
+    </script>
+</body>
+</html>
